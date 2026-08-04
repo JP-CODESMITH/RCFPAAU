@@ -58,21 +58,53 @@ class HymnDetailScreen extends StatelessWidget {
               ),
             ),
           ],
+          if (hymn.bibleRef != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              hymn.bibleRef!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
           const Divider(height: 36),
-          for (final stanza in hymn.stanzas) ...[
-            if (stanza.isChorus)
-              _ChorusBlock(lines: stanza.lines)
-            else
-              _StanzaBlock(lines: stanza.lines),
+          for (final (i, verse) in hymn.verses.indexed) ...[
+            _StanzaBlock(number: i + 1, verse: verse),
             const SizedBox(height: 18),
           ],
-          if (hymn.scripture != null) ...[
+          if (hymn.chorus != null) ...[
+            _ChorusBlock(text: hymn.chorus!, qualifier: hymn.chorusQualifier),
+            const SizedBox(height: 18),
+          ],
+          if (hymn.history != null) ...[
+            const Divider(height: 12),
+            const SizedBox(height: 6),
+            Text(
+              'About this hymn',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              hymn.history!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                height: 1.5,
+              ),
+            ),
             const SizedBox(height: 12),
-            _InfoChip(icon: Icons.menu_book, label: hymn.scripture!),
+          ],
+          if (hymn.tune != null) ...[
+            _InfoChip(icon: Icons.music_note, label: 'Tune: ${hymn.tune!}'),
           ],
           if (hymn.author != null) ...[
             const SizedBox(height: 8),
-            _InfoChip(icon: Icons.person_outline, label: hymn.author!),
+            _InfoChip(icon: Icons.person_outline, label: 'Author: ${hymn.author!}'),
           ],
           const SizedBox(height: 40),
           Row(
@@ -104,8 +136,9 @@ class HymnDetailScreen extends StatelessWidget {
 }
 
 class _StanzaBlock extends StatelessWidget {
-  final List<String> lines;
-  const _StanzaBlock({required this.lines});
+  final int number;
+  final Verse verse;
+  const _StanzaBlock({required this.number, required this.verse});
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +148,17 @@ class _StanzaBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final line in lines)
+          Text(
+            verse.qualifier != null && verse.qualifier!.isNotEmpty
+                ? '$number. (${verse.qualifier})'
+                : '$number.',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final line in verse.lines)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1.5),
               child: Text(
@@ -130,12 +173,14 @@ class _StanzaBlock extends StatelessWidget {
 }
 
 class _ChorusBlock extends StatelessWidget {
-  final List<String> lines;
-  const _ChorusBlock({required this.lines});
+  final String text;
+  final String? qualifier;
+  const _ChorusBlock({required this.text, this.qualifier});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lines = text.split('\n');
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
@@ -147,7 +192,9 @@ class _ChorusBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chorus',
+            qualifier != null && qualifier!.isNotEmpty
+                ? 'Chorus ($qualifier)'
+                : 'Chorus',
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.w600,
@@ -158,7 +205,10 @@ class _ChorusBlock extends StatelessWidget {
           for (final line in lines)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1.5),
-              child: Text(line, style: theme.textTheme.bodyLarge?.copyWith(height: 1.55)),
+              child: Text(
+                line,
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+              ),
             ),
         ],
       ),

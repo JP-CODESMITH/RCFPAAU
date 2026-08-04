@@ -53,7 +53,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 32),
           const Divider(),
           const SizedBox(height: 8),
-          _Row(icon: Icons.menu_book_outlined, label: '800+ hymns'),
+          _Row(icon: Icons.menu_book_outlined, label: '826 hymns'),
           _Row(icon: Icons.search, label: 'Search by number or title'),
           _Row(icon: Icons.category_outlined, label: 'Browse by category'),
           _Row(icon: Icons.dark_mode_outlined, label: 'Light and dark mode'),
