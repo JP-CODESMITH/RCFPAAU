@@ -10,6 +10,7 @@
 .history
 .svn/
 .swiftpm/
+.RCFPAAU-v1.0.0.apk
 migrate_working_dir/
 
 # IntelliJ related
