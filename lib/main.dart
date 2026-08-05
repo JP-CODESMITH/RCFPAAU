@@ -75,6 +75,7 @@ class _RootTabsState extends State<RootTabs> {
       body: IndexedStack(index: _index, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
+        
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(

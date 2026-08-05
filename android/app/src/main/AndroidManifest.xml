@@ -3,6 +3,9 @@
         android:label="RCFPAAU"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data
+            android:name="author"
+            android:value="Codesmith" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
