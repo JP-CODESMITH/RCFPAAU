@@ -41,22 +41,30 @@ class HymnLibrary {
   }
 
   /// Search by number, title, author, tune or lyrics.
+  ///
+  /// Results are ranked: an exact hymn-number match comes first, then title
+  /// matches, then matches in author, tune or lyrics.
   static List<Hymn> search(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return all;
     final numQuery = int.tryParse(q);
-    return all.where((h) {
-      if (numQuery != null && h.num == numQuery) return true;
-      if (h.title.toLowerCase().contains(q)) return true;
-      if ((h.author ?? '').toLowerCase().contains(q)) return true;
-      if ((h.tune ?? '').toLowerCase().contains(q)) return true;
-      for (final v in h.verses) {
-        for (final l in v.lines) {
-          if (l.toLowerCase().contains(q)) return true;
-        }
+    final exactNumber = <Hymn>[];
+    final titleMatches = <Hymn>[];
+    final otherMatches = <Hymn>[];
+    for (final h in all) {
+      if (numQuery != null && h.num == numQuery) {
+        exactNumber.add(h);
+      } else if (h.title.toLowerCase().contains(q)) {
+        titleMatches.add(h);
+      } else if ((h.author ?? '').toLowerCase().contains(q) ||
+          (h.tune ?? '').toLowerCase().contains(q) ||
+          (h.chorus ?? '').toLowerCase().contains(q) ||
+          h.verses.any(
+            (v) => v.lines.any((l) => l.toLowerCase().contains(q)),
+          )) {
+        otherMatches.add(h);
       }
-      if ((h.chorus ?? '').toLowerCase().contains(q)) return true;
-      return false;
-    }).toList();
+    }
+    return [...exactNumber, ...titleMatches, ...otherMatches];
   }
 }
