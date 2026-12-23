@@ -1,0 +1,113 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (defaults to v<version> from pubspec.yaml)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks-and-release:
+    name: Lint, test, build and release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze (errors, warnings and infos fail the build)
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Determine release tag
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            tag="$INPUT_TAG"
+          else
+            version="$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml | head -n1)"
+            if [ -z "$version" ]; then
+              echo "::error::Could not read version from pubspec.yaml"
+              exit 1
+            fi
+            tag="v${version}"
+          fi
+
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag ${tag} already exists; release will be skipped."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release APK
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "build/app/outputs/flutter-apk/rcfpaau-${{ steps.version.outputs.tag }}-release.apk"
+
+      - name: Build release AAB
+        run: |
+          flutter build appbundle --release
+          cp build/app/outputs/bundle/release/app-release.aab \
+            "build/app/outputs/bundle/release/rcfpaau-${{ steps.version.outputs.tag }}-release.aab"
+
+      - name: Create GitHub release
+        if: steps.version.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            build/app/outputs/flutter-apk/rcfpaau-${{ steps.version.outputs.tag }}-release.apk
+            build/app/outputs/bundle/release/rcfpaau-${{ steps.version.outputs.tag }}-release.aab
+
+      - name: Summarize skipped release
+        if: steps.version.outputs.exists == 'true'
+        run: |
+          {
+            echo "### Release skipped"
+            echo ""
+            echo "Tag \`${{ steps.version.outputs.tag }}\` already exists. Checks and builds passed, but no new release was created."
+            echo "Bump the version in \`pubspec.yaml\` (or pass a new \`tag\` input via workflow_dispatch) to publish a release."
+          } >> "$GITHUB_STEP_SUMMARY"
