@@ -1,5 +1,7 @@
 # RCFPAAU
 
+> **Repository name:** The GitHub repository is named `RCFPAA1` (the original project identifier), while the app and project are branded **RCFPAAU** — Redeemed Christian Fellowship, Prince Abubakar Audu University. Both names refer to the same project; links use the `RCFPAA1` repository slug.
+
 A digital hymnbook for RCFPAAU (Redeemed Christian Fellowship, Prince Abubakar Audu University) — a Flutter app for reading psalms, hymns and songs of praise offline, built around the full 826-hymn RCCG dataset.
 
 ## Features
@@ -82,9 +84,10 @@ On each run it:
 1. Formats check (`dart format`), analyzes with warnings and infos treated as errors (`flutter analyze --fatal-infos --fatal-warnings`) and runs the test suite.
 2. Derives the release tag from the `version` in `pubspec.yaml` (for example `1.0.0+16` → `v1.0.0`). Manual runs can pass a custom tag input.
 3. Builds the release APK and AAB.
-4. Publishes a GitHub Release with auto-generated notes and the artifacts:
-   - `rcfpaau-<tag>-release.apk`
-   - `rcfpaau-<tag>-release.aab`
+4. Publishes a GitHub Release with auto-generated notes, SHA-256 checksums in the notes, and the artifacts:
+   - `rcfpaau-<tag>-release.apk` — APK for direct install
+   - `rcfpaau-<tag>-release.aab` — AAB for Play Store
+   - `rcfpaau-<tag>-SHA256SUMS.txt`
 
 If the tag already exists, checks and builds still run, but no new release is created. To publish a new release, bump the version in `pubspec.yaml` and push to `main`, or run the workflow manually with a new tag.
 

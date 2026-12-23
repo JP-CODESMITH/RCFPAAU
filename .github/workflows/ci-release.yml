@@ -90,18 +90,43 @@ jobs:
           cp build/app/outputs/bundle/release/app-release.aab \
             "build/app/outputs/bundle/release/rcfpaau-${{ steps.version.outputs.tag }}-release.aab"
 
+      - name: Generate SHA-256 checksums and release notes
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+          apk="build/app/outputs/flutter-apk/rcfpaau-${tag}-release.apk"
+          aab="build/app/outputs/bundle/release/rcfpaau-${tag}-release.aab"
+          checksums="build/app/outputs/rcfpaau-${tag}-SHA256SUMS.txt"
+          for file in "$apk" "$aab"; do
+            sha256sum "$file" | sed 's#  .*/#  #'
+          done > "$checksums"
+          {
+            echo "## Downloads"
+            echo ""
+            echo "- \`rcfpaau-${tag}-release.apk\` — APK for direct install"
+            echo "- \`rcfpaau-${tag}-release.aab\` — AAB for Play Store"
+            echo ""
+            echo "## SHA-256 checksums"
+            echo ""
+            echo '```text'
+            cat "$checksums"
+            echo '```'
+          } > build/app/outputs/release-body.md
+
       - name: Create GitHub release
         if: steps.version.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.tag }}
+          body_path: build/app/outputs/release-body.md
           generate_release_notes: true
           draft: false
           prerelease: false
           files: |
             build/app/outputs/flutter-apk/rcfpaau-${{ steps.version.outputs.tag }}-release.apk
             build/app/outputs/bundle/release/rcfpaau-${{ steps.version.outputs.tag }}-release.aab
+            build/app/outputs/rcfpaau-${{ steps.version.outputs.tag }}-SHA256SUMS.txt
 
       - name: Summarize skipped release
         if: steps.version.outputs.exists == 'true'
