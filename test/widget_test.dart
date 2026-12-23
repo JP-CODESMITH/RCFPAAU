@@ -5,6 +5,11 @@ import 'package:rcfpaau/main.dart';
 import 'package:rcfpaau/data/hymns_data.dart';
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await HymnLibrary.load();
+  });
+
   testWidgets('App boots and shows the hymn home screen', (tester) async {
     await tester.pumpWidget(const RcfpauApp());
 
