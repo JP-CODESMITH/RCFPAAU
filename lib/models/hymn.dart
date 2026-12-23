@@ -41,7 +41,8 @@ class Hymn {
     final chorus = (j['chorus'] as String?)?.trim();
     return Hymn(
       num: (j['num'] as int?) ?? 0,
-      title: (j['title'] as String?) ?? '',      author: _nz(j['author']),
+      title: (j['title'] as String?) ?? '',
+      author: _nz(j['author']),
       category: _nz(j['category']),
       bibleRef: _nz(j['bibleRef']),
       meter: _nz(j['meter']),
@@ -61,10 +62,9 @@ class Hymn {
   }
 
   /// First line of the first verse, used as a fallback subtitle.
-  String get firstLine =>
-      verses.isNotEmpty && verses.first.lines.isNotEmpty
-          ? verses.first.lines.first
-          : '';
+  String get firstLine => verses.isNotEmpty && verses.first.lines.isNotEmpty
+      ? verses.first.lines.first
+      : '';
 
   /// Meter and author, e.g. "L.M.  ·  Charles Wesley".
   String get subtitle {
@@ -92,9 +92,6 @@ class Verse {
         if (s.isNotEmpty) lines.add(s);
       }
     }
-    return Verse(
-      qualifier: q == null || q.isEmpty ? null : q,
-      lines: lines,
-    );
+    return Verse(qualifier: q == null || q.isEmpty ? null : q, lines: lines);
   }
 }

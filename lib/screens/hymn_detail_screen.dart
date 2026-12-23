@@ -104,7 +104,10 @@ class HymnDetailScreen extends StatelessWidget {
           ],
           if (hymn.author != null) ...[
             const SizedBox(height: 8),
-            _InfoChip(icon: Icons.person_outline, label: 'Author: ${hymn.author!}'),
+            _InfoChip(
+              icon: Icons.person_outline,
+              label: 'Author: ${hymn.author!}',
+            ),
           ],
           const SizedBox(height: 40),
           Row(

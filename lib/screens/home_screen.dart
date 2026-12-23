@@ -54,9 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final results = _results;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('RCFPAAU'),
-      ),
+      appBar: AppBar(title: const Text('RCFPAAU')),
       body: Column(
         children: [
           Padding(
@@ -104,7 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       _query.isEmpty ? 'No hymns yet' : 'No hymns found',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                     ),
                   )
@@ -131,8 +131,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.6),
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.6,
+                                  ),
                                 ),
                               )
                             : null,

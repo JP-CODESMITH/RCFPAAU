@@ -44,11 +44,13 @@ class RcfpauApp extends StatelessWidget {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          isDark ? const Color(0xFF151718) : const Color(0xFFFBF8F2),
+      scaffoldBackgroundColor: isDark
+          ? const Color(0xFF151718)
+          : const Color(0xFFFBF8F2),
       appBarTheme: AppBarTheme(
-        backgroundColor:
-            isDark ? const Color(0xFF151718) : const Color(0xFFFBF8F2),
+        backgroundColor: isDark
+            ? const Color(0xFF151718)
+            : const Color(0xFFFBF8F2),
         foregroundColor: isDark ? Colors.white70 : const Color(0xFF3A2E20),
         elevation: 0,
         centerTitle: true,
@@ -75,7 +77,7 @@ class _RootTabsState extends State<RootTabs> {
       body: IndexedStack(index: _index, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        
+
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
